@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বাকি খাতা — বাকির হিসাব এখন আরও সহজ</title>
+<meta name="description" content="ছোট দোকানের জন্য সহজ বাকি ও পরিশোধের হিসাব রাখার অ্যাপ। ছবি তুলুন, ভয়েসে নাম বলুন, হোয়াটসঅ্যাপে রিমাইন্ডার পাঠান।">
+
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#F3F6EF;
+    --paper-alt:#EAEEE1;
+    --ink:#142A1F;
+    --ink-soft:#4B5D53;
+    --brand:#1B8A5A;
+    --brand-dark:#0E4A32;
+    --brand-darker:#0A3624;
+    --brand-light:#E1F1E7;
+    --red:#C1272D;
+    --red-light:#FBE7E7;
+    --gold:#B8860B;
+    --line:#D8DFCF;
+    --radius-lg:28px;
+    --radius-md:18px;
+    --radius-sm:12px;
+    --shadow-soft:0 20px 50px -20px rgba(14,74,50,0.25);
+    --shadow-card:0 10px 30px -14px rgba(20,42,31,0.18);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Hind Siliguri','Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  body.lang-en{ font-family:'Inter','Hind Siliguri',sans-serif; }
+  .font-display{ font-family:'Baloo Da 2','Baloo 2',sans-serif; font-weight:800; }
+  body.lang-en .font-display{ font-family:'Baloo 2','Baloo Da 2',sans-serif; }
+
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* ---------- ledger texture (signature motif) ---------- */
+  .ledger-lines{
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 37px,
+        rgba(14,74,50,0.08) 37px, rgba(14,74,50,0.08) 38px
+      );
+  }
+
+  /* ---------- nav ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(243,246,239,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;max-width:1180px;margin:0 auto}
+  .brand-mark{display:flex;align-items:center;gap:10px}
+  .brand-mark img{width:38px;height:38px;border-radius:10px}
+  .brand-mark span{font-size:20px;color:var(--brand-dark)}
+  .nav-links{display:flex;align-items:center;gap:28px}
+  .nav-links a{font-size:15px;font-weight:600;color:var(--ink-soft);transition:color .2s}
+  .nav-links a:hover{color:var(--brand-dark)}
+  .nav-right{display:flex;align-items:center;gap:14px}
+
+  .lang-toggle{
+    display:inline-flex; background:#fff; border-radius:999px; padding:4px;
+    border:1px solid var(--line); box-shadow:inset 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .lang-toggle button{
+    border:none;background:transparent;padding:7px 16px;border-radius:999px;
+    font-size:14px; font-weight:700; color:var(--ink-soft); transition:all .25s;
+  }
+  .lang-toggle button.active{ background:var(--brand); color:#fff; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:13px 26px; border-radius:999px; font-weight:700; font-size:15px;
+    border:none; transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn-primary{ background:var(--brand); color:#fff; box-shadow:0 12px 24px -10px rgba(27,138,90,0.55); }
+  .btn-primary:hover{ box-shadow:0 16px 30px -10px rgba(27,138,90,0.6); }
+  .btn-ghost{ background:transparent; color:var(--brand-dark); border:1.5px solid var(--brand-dark); }
+  .btn-ghost:hover{ background:var(--brand-dark); color:#fff; }
+  .btn-sm{ padding:9px 18px; font-size:13.5px; }
+  .btn.is-disabled{ opacity:.55; pointer-events:none; }
+
+  .mobile-nav-toggle{ display:none; background:none;border:none;font-size:26px;color:var(--brand-dark) }
+
+  @media (max-width:900px){
+    .nav-links{
+      position:fixed; inset:64px 16px auto 16px; background:#fff; border-radius:20px;
+      flex-direction:column; align-items:flex-start; padding:18px 20px; gap:16px;
+      box-shadow:var(--shadow-card); transform:translateY(-14px); opacity:0; pointer-events:none;
+      transition:all .25s ease; border:1px solid var(--line);
+    }
+    .nav-links.open{ transform:translateY(0); opacity:1; pointer-events:auto; }
+    .mobile-nav-toggle{ display:block; }
+  }
+
+  /* ---------- hero ---------- */
+  .hero{ position:relative; padding:64px 0 40px; overflow:hidden; }
+  .hero-grid{
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:48px; align-items:center;
+  }
+  @media (max-width:940px){ .hero-grid{ grid-template-columns:1fr; } }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; padding:6px 14px;
+    background:var(--brand-light); color:var(--brand-dark); border-radius:999px;
+    font-size:13.5px; font-weight:700; margin-bottom:22px;
+  }
+  .eyebrow .dot{ width:6px;height:6px;border-radius:50%;background:var(--red); flex:0 0 auto; }
+
+  .hero h1{ font-size:clamp(34px,5.2vw,58px); line-height:1.12; margin:0 0 20px; color:var(--brand-darker); }
+  .hero h1 .accent{ color:var(--red); position:relative; white-space:nowrap; }
+  .hero p.lead{ font-size:18px; line-height:1.7; color:var(--ink-soft); max-width:520px; margin:0 0 30px; }
+
+  .hero-cta{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:18px; }
+  .cta-meta{ font-size:13px; color:var(--ink-soft); margin-top:10px; }
+  .cta-meta strong{ color:var(--brand-dark); }
+
+  .chip-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+  .chip{
+    display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line);
+    padding:8px 14px; border-radius:999px; font-size:13.5px; font-weight:600; color:var(--ink-soft);
+    box-shadow:var(--shadow-card);
+  }
+
+  /* hero visual: paper khata -> phone */
+  .hero-visual{ position:relative; display:flex; justify-content:center; align-items:center; min-height:460px; }
+  .ledger-illustration{ position:absolute; left:0; top:8%; width:52%; opacity:.9; }
+  .arrow-morph{
+    position:absolute; left:46%; top:46%; font-size:26px; color:var(--red);
+    font-weight:800; z-index:3;
+  }
+  .phone-frame{
+    position:relative; z-index:2; width:230px; margin-left:auto; margin-right:6%;
+    background:#0f1f17; border-radius:34px; padding:10px; box-shadow:var(--shadow-soft);
+    transform:rotate(2.5deg);
+  }
+  .phone-frame .screen{ border-radius:24px; overflow:hidden; border:2px solid #1c3a2b; }
+  .phone-frame .notch{ position:absolute; top:16px; left:50%; transform:translateX(-50%); width:60px; height:6px; background:#1c3a2b; border-radius:6px; }
+
+  .float-badge{
+    position:absolute; background:#fff; border-radius:16px; padding:10px 14px; box-shadow:var(--shadow-card);
+    display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--brand-dark);
+    border:1px solid var(--line); white-space:nowrap;
+  }
+  .badge-1{ top:6%; right:2%; }
+  .badge-2{ bottom:8%; left:2%; }
+
+  /* ---------- sections ---------- */
+  section{ padding:88px 0; }
+  .section-head{ max-width:640px; margin:0 auto 52px; text-align:center; }
+  .section-head .eyebrow{ margin-bottom:16px; }
+  .section-head h2{ font-size:clamp(28px,4vw,42px); margin:0 0 14px; color:var(--brand-darker); }
+  .section-head p{ font-size:16.5px; color:var(--ink-soft); line-height:1.7; margin:0; }
+
+  /* features */
+  .features-section{ background:var(--paper-alt); position:relative; }
+  .feature-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  @media (max-width:900px){ .feature-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:620px){ .feature-grid{ grid-template-columns:1fr; } }
+
+  .feature-card{
+    background:#fff; border-radius:var(--radius-md); padding:28px 24px; border:1px solid var(--line);
+    box-shadow:var(--shadow-card); transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .feature-card:hover{ transform:translateY(-4px); box-shadow:0 18px 34px -16px rgba(20,42,31,0.22); }
+  .feature-icon{
+    width:52px;height:52px;border-radius:14px; display:flex;align-items:center;justify-content:center;
+    font-size:24px; margin-bottom:18px;
+  }
+  .feature-card h3{ font-size:18px; margin:0 0 10px; font-family:'Hind Siliguri','Inter',sans-serif; font-weight:700; color:var(--brand-darker); }
+  body.lang-en .feature-card h3{ font-family:'Inter',sans-serif; }
+  .feature-card p{ font-size:14.5px; color:var(--ink-soft); line-height:1.65; margin:0; }
+
+  .icon-green{ background:var(--brand-light); color:var(--brand-dark); }
+  .icon-red{ background:var(--red-light); color:var(--red); }
+  .icon-gold{ background:#FBF1DA; color:var(--gold); }
+
+  /* screenshots */
+  .shot-scroll{
+    display:flex; gap:22px; overflow-x:auto; padding:10px 4px 26px;
+    scroll-snap-type:x mandatory;
+  }
+  .shot-scroll::-webkit-scrollbar{ height:8px; }
+  .shot-scroll::-webkit-scrollbar-thumb{ background:var(--line); border-radius:8px; }
+  .shot-card{
+    flex:0 0 auto; scroll-snap-align:center; width:220px; text-align:center;
+  }
+  .shot-frame{
+    background:#0f1f17; border-radius:26px; padding:8px; box-shadow:var(--shadow-card);
+    position:relative;
+  }
+  .shot-frame .spiral{
+    position:absolute; left:-9px; top:14px; bottom:14px; width:8px;
+    background-image:repeating-radial-gradient(circle, var(--paper-alt) 0 2.6px, transparent 2.8px 16px);
+  }
+  .shot-frame img{ border-radius:18px; border:1.5px solid #1c3a2b; }
+  .shot-card figcaption{ margin-top:16px; font-weight:700; font-size:14.5px; color:var(--brand-dark); }
+  .shot-card .cap-sub{ font-weight:500; font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
+
+  /* pricing */
+  .pricing-wrap{ display:flex; justify-content:center; }
+  .price-card{
+    background:linear-gradient(165deg,#ffffff,var(--brand-light) 140%);
+    border:1.5px solid var(--brand); border-radius:var(--radius-lg); padding:44px 40px;
+    max-width:460px; width:100%; box-shadow:var(--shadow-soft); text-align:center;
+  }
+  .price-amount{ font-size:52px; font-weight:800; color:var(--brand-dark); font-family:'Baloo Da 2','Baloo 2',sans-serif; }
+  body.lang-en .price-amount{ font-family:'Baloo 2',sans-serif; }
+  .price-amount sup{ font-size:22px; top:-18px; }
+  .price-period{ color:var(--ink-soft); font-size:15px; margin-top:2px; }
+  .price-steps{ text-align:left; margin:30px 0; padding:0; list-style:none; }
+  .price-steps li{
+    display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px dashed var(--line);
+    font-size:14.5px; color:var(--ink); line-height:1.55;
+  }
+  .price-steps li:first-child{ border-top:none; }
+  .step-num{
+    flex:0 0 26px; height:26px; border-radius:50%; background:var(--brand); color:#fff;
+    font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  }
+  .price-note{ font-size:13px; color:var(--ink-soft); margin-top:8px; }
+
+  /* install guide */
+  .install-section{ background:var(--brand-darker); color:#fff; position:relative; }
+  .install-section .section-head h2{ color:#fff; }
+  .install-section .section-head p{ color:#CFE3D6; }
+  .install-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:50px; align-items:center; }
+  @media (max-width:900px){ .install-grid{ grid-template-columns:1fr; } }
+
+  .install-steps{ list-style:none; margin:0; padding:0; }
+  .install-steps li{
+    display:flex; gap:16px; padding:20px 0; border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  .install-steps li:last-child{ border-bottom:none; }
+  .install-steps .step-num{ background:#fff; color:var(--brand-darker); flex:0 0 34px; height:34px; font-size:14px; }
+  .install-steps h4{ margin:0 0 4px; font-size:16px; }
+  .install-steps p{ margin:0; font-size:14px; color:#CFE3D6; line-height:1.6; }
+
+  .download-panel{
+    background:#fff; color:var(--ink); border-radius:var(--radius-lg); padding:36px 30px;
+    text-align:center; box-shadow:var(--shadow-soft);
+  }
+  .download-panel img.dl-logo{ width:60px;height:60px;border-radius:16px;margin:0 auto 16px; }
+  .download-panel h3{ margin:0 0 8px; font-size:20px; color:var(--brand-darker); }
+  .download-panel .ver{ font-size:13px; color:var(--ink-soft); margin-bottom:22px; min-height:18px; }
+  .download-panel .btn{ width:100%; }
+  .download-panel .note{ font-size:12.5px; color:var(--ink-soft); margin-top:14px; }
+
+  /* footer */
+  footer{ background:var(--brand-darker); color:#CFE3D6; padding:50px 0 26px; }
+  .footer-top{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:30px; padding-bottom:36px; border-bottom:1px solid rgba(255,255,255,0.12); }
+  .footer-brand{ display:flex; align-items:center; gap:10px; }
+  .footer-brand img{ width:36px;height:36px;border-radius:10px; }
+  .footer-brand span{ color:#fff; font-size:19px; }
+  .footer-tag{ font-size:13.5px; color:#9FC1AC; margin-top:8px; max-width:260px; }
+  .footer-support{
+    display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.08); padding:12px 18px;
+    border-radius:14px; font-weight:700; font-size:14px; color:#fff; transition:background .2s;
+  }
+  .footer-support:hover{ background:rgba(255,255,255,0.16); }
+  .footer-bottom{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding-top:22px; font-size:13px; color:#9FC1AC; }
+
+  .reveal{ opacity:0; transform:translateY(22px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion:reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body class="lang-bn">
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand-mark">
+      <img src="assets/logo.png" alt="Baki Khata logo">
+      <span class="font-display" data-i18n="brand.name">বাকি খাতা</span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+      <a href="#features" data-i18n="nav.features">ফিচার</a>
+      <a href="#screenshots" data-i18n="nav.screenshots">স্ক্রিনশট</a>
+      <a href="#pricing" data-i18n="nav.pricing">মূল্য</a>
+      <a href="#install" data-i18n="nav.install">ইনস্টল গাইড</a>
+    </div>
+
+    <div class="nav-right">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="btnBn" class="active" onclick="setLang('bn')">বাং</button>
+        <button id="btnEn" onclick="setLang('en')">EN</button>
+      </div>
+      <a href="#install" class="btn btn-primary btn-sm" data-i18n="nav.download">ডাউনলোড</a>
+      <button class="mobile-nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<div id="top"></div>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="reveal in">
+      <div class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">ছোট দোকানের জন্য তৈরি</span></div>
+
+      <h1 class="font-display" data-i18n="hero.h1">বাকির হিসাব এখন<br>আরও <span class="accent">সহজ</span></h1>
+
+      <p class="lead" data-i18n="hero.lead">কাগজের খাতার ঝামেলা রাখুন একপাশে। গ্রাহকের ছবি তুলুন বা ভয়েসে নাম বলুন, বাকি-পরিশোধ রেকর্ড করুন এক ট্যাপে, আর প্রয়োজনে হোয়াটসঅ্যাপে রিমাইন্ডার পাঠান।</p>
+
+      <div class="hero-cta">
+        <a href="#install" class="btn btn-primary">
+          <span>⬇</span>
+          <span data-i18n="hero.ctaPrimary">APK ডাউনলোড করুন</span>
+        </a>
+        <a href="#install" class="btn btn-ghost" data-i18n="hero.ctaSecondary">ইনস্টল গাইড দেখুন</a>
+      </div>
+
+      <div class="chip-row">
+        <div class="chip">📷 <span data-i18n="hero.chip1">ছবি দিয়ে গ্রাহক যোগ</span></div>
+        <div class="chip">🎙️ <span data-i18n="hero.chip2">ভয়েস ইনপুট</span></div>
+        <div class="chip">💬 <span data-i18n="hero.chip3">হোয়াটসঅ্যাপ রিমাইন্ডার</span></div>
+        <div class="chip">🌐 <span data-i18n="hero.chip4">বাংলা ও English</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal in">
+      <svg class="ledger-illustration" viewBox="0 0 260 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(-6 130 150)">
+          <rect x="20" y="20" width="220" height="260" rx="10" fill="#FDFBF4" stroke="#D8DFCF" stroke-width="2"/>
+          <rect x="20" y="20" width="220" height="260" rx="10" fill="none" stroke="#0E4A32" stroke-opacity="0.06" stroke-width="10"/>
+          <line x1="52" y1="24" x2="52" y2="276" stroke="#C1272D" stroke-opacity="0.45" stroke-width="2"/>
+          <g stroke="#0E4A32" stroke-opacity="0.18" stroke-width="1.5">
+            <line x1="62" y1="60" x2="222" y2="60"/>
+            <line x1="62" y1="86" x2="222" y2="86"/>
+            <line x1="62" y1="112" x2="222" y2="112"/>
+            <line x1="62" y1="138" x2="222" y2="138"/>
+            <line x1="62" y1="164" x2="200" y2="164"/>
+            <line x1="62" y1="190" x2="222" y2="190"/>
+            <line x1="62" y1="216" x2="222" y2="216"/>
+            <line x1="62" y1="242" x2="180" y2="242"/>
+          </g>
+          <text x="150" y="110" font-family="Georgia,serif" font-size="46" fill="#C1272D" fill-opacity="0.55" text-anchor="middle">৳</text>
+        </g>
+      </svg>
+
+      <div class="arrow-morph">→</div>
+
+      <div class="phone-frame">
+        <div class="notch"></div>
+        <div class="screen"><img src="assets/screenshots/dashboard.png" alt="Dashboard screenshot"></div>
+      </div>
+
+      <div class="float-badge badge-1">✅ <span data-i18n="hero.badge1">১ ট্যাপে রেকর্ড</span></div>
+      <div class="float-badge badge-2">📊 <span data-i18n="hero.badge2">দৈনিক হিসাব</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section id="features" class="features-section ledger-lines">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow"><span class="dot"></span><span data-i18n="features.eyebrow">ফিচার</span></div>
+      <h2 class="font-display" data-i18n="features.h2">যা যা করতে পারবেন</h2>
+      <p data-i18n="features.p">প্রতিদিনের বাকি-পরিশোধের হিসাব রাখতে যা দরকার, সবকিছু এক জায়গায়।</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-green">📷</div>
+        <h3 data-i18n="feature1.title">ছবি বা ভয়েসে গ্রাহক যোগ</h3>
+        <p data-i18n="feature1.desc">গ্রাহকের ছবি তুলুন অথবা ভয়েসে নাম বলুন — টাইপ করার দরকার নেই। ছবি বা নাম না দিলেও স্বয়ংক্রিয়ভাবে "গ্রাহক ১" নাম বসে যাবে।</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-red">🧮</div>
+        <h3 data-i18n="feature2.title">এক ট্যাপে বাকি-পরিশোধ</h3>
+        <p data-i18n="feature2.desc">"বাকি নিলো" বা "পরিশোধ করলো" বেছে নিন, নাম্বার প্যাডে টাকার অংক বসান — সাথে চাইলে ভয়েস নোটও যোগ করতে পারবেন।</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-gold">📒</div>
+        <h3 data-i18n="feature3.title">গ্রাহকের সম্পূর্ণ খতিয়ান</h3>
+        <p data-i18n="feature3.desc">প্রতিটি গ্রাহকের নামে আলাদা পাতা — কবে কত বাকি হলো, কবে কত পরিশোধ হলো, সব তারিখসহ জমা থাকবে।</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-green">💬</div>
+        <h3 data-i18n="feature4.title">হোয়াটসঅ্যাপে রিমাইন্ডার</h3>
+        <p data-i18n="feature4.desc">এক ট্যাপে গ্রাহকের হোয়াটসঅ্যাপে বাকির পরিমাণসহ রেডি করা রিমাইন্ডার মেসেজ পাঠিয়ে দিন।</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-red">📊</div>
+        <h3 data-i18n="feature5.title">দৈনিক ড্যাশবোর্ড</h3>
+        <p data-i18n="feature5.desc">মোট গ্রাহক, আজকের মোট বাকি, আর কতজন গ্রাহকের কাছে বাকি আছে — সব একনজরে উপরে।</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon icon-gold">🌐</div>
+        <h3 data-i18n="feature6.title">বাংলা ও English দুই ভাষাতেই</h3>
+        <p data-i18n="feature6.desc">পুরো অ্যাপ বাংলায় ব্যবহার করুন, চাইলে যেকোনো সময় এক ট্যাপে English-এ পাল্টে নিন।</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREENSHOTS ============ -->
+<section id="screenshots">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow"><span class="dot"></span><span data-i18n="screenshots.eyebrow">স্ক্রিনশট</span></div>
+      <h2 class="font-display" data-i18n="screenshots.h2">অ্যাপের ভেতরটা দেখুন</h2>
+      <p data-i18n="screenshots.p">বাস্তব স্ক্রিনশট — এভাবেই দেখতে পাবেন প্রতিদিন।</p>
+    </div>
+
+    <div class="shot-scroll">
+      <figure class="shot-card reveal">
+        <div class="shot-frame"><div class="spiral"></div><img src="assets/screenshots/dashboard.png" alt="Dashboard"></div>
+        <figcaption data-i18n="shot1.caption">ড্যাশবোর্ড</figcaption>
+        <div class="cap-sub" data-i18n="shot1.sub">সব গ্রাহক ও বাকির তালিকা</div>
+      </figure>
+
+      <figure class="shot-card reveal">
+        <div class="shot-frame"><div class="spiral"></div><img src="assets/screenshots/add-customer.png" alt="Add new customer"></div>
+        <figcaption data-i18n="shot2.caption">নতুন গ্রাহক যোগ</figcaption>
+        <div class="cap-sub" data-i18n="shot2.sub">ছবি তুলুন বা নাম বলুন</div>
+      </figure>
+
+      <figure class="shot-card reveal">
+        <div class="shot-frame"><div class="spiral"></div><img src="assets/screenshots/transaction.png" alt="Transaction entry"></div>
+        <figcaption data-i18n="shot3.caption">লেনদেন এন্ট্রি</figcaption>
+        <div class="cap-sub" data-i18n="shot3.sub">বাকি বা পরিশোধ, ভয়েস নোটসহ</div>
+      </figure>
+
+      <figure class="shot-card reveal">
+        <div class="shot-frame"><div class="spiral"></div><img src="assets/screenshots/customer-account.png" alt="Customer's account page"></div>
+        <figcaption data-i18n="shot4.caption">গ্রাহকের খতিয়ান</figcaption>
+        <div class="cap-sub" data-i18n="shot4.sub">লেনদেনের সম্পূর্ণ ইতিহাস</div>
+      </figure>
+
+      <figure class="shot-card reveal">
+        <div class="shot-frame"><div class="spiral"></div><img src="assets/screenshots/account.png" alt="Account page"></div>
+        <figcaption data-i18n="shot5.caption">অ্যাকাউন্ট</figcaption>
+        <div class="cap-sub" data-i18n="shot5.sub">দোকান তথ্য ও সাবস্ক্রিপশন</div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section id="pricing" class="features-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow"><span class="dot"></span><span data-i18n="pricing.eyebrow">মূল্য</span></div>
+      <h2 class="font-display" data-i18n="pricing.h2">সহজ, একটাই দাম</h2>
+      <p data-i18n="pricing.p">কোনো জটিল প্ল্যান নেই — মাসে মাত্র একটা দাম, bKash-এ পেমেন্ট।</p>
+    </div>
+
+    <div class="pricing-wrap reveal">
+      <div class="price-card">
+        <div class="price-amount">৳100<sup>/<span data-i18n="price.unit">মাস</span></sup></div>
+        <div class="price-period" data-i18n="price.period">প্রতি দোকানের জন্য</div>
+
+        <ul class="price-steps">
+          <li><span class="step-num">1</span><span data-i18n="price.step1">bKash অ্যাপ খুলে "Send Money" বেছে নিন</span></li>
+          <li><span class="step-num">2</span><span data-i18n="price.step2">নির্দিষ্ট নাম্বারে ৳১০০ পাঠান</span></li>
+          <li><span class="step-num">3</span><span data-i18n="price.step3">রেফারেন্সে নিজের নাম্বার লিখুন</span></li>
+          <li><span class="step-num">4</span><span data-i18n="price.step4">অ্যাপে "পাঠানো হয়েছে" বাটনে চাপুন</span></li>
+          <li><span class="step-num">5</span><span data-i18n="price.step5">যাচাই হলেই সাবস্ক্রিপশন চালু হয়ে যাবে</span></li>
+        </ul>
+
+        <p class="price-note" data-i18n="price.note">সম্পূর্ণ প্রক্রিয়াটি অ্যাপের ভেতরেই ধাপে ধাপে দেখানো হবে।</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTALL / DOWNLOAD ============ -->
+<section id="install" class="install-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="background:rgba(255,255,255,0.12);color:#fff;"><span class="dot"></span><span data-i18n="install.eyebrow">ডাউনলোড ও ইনস্টল</span></div>
+      <h2 class="font-display" data-i18n="install.h2">এখনই শুরু করুন</h2>
+      <p data-i18n="install.p">অ্যাপটি এখনো Google Play-তে নেই, তাই সরাসরি APK ফাইল ডাউনলোড করে ইনস্টল করতে হবে। নিচের ধাপগুলো অনুসরণ করুন।</p>
+    </div>
+
+    <div class="install-grid">
+      <ol class="install-steps reveal">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <h4 data-i18n="install.step1.title">APK ফাইল ডাউনলোড করুন</h4>
+            <p data-i18n="install.step1.desc">ডানপাশের বাটনে চাপুন — সর্বশেষ ভার্সন ডাউনলোড শুরু হবে।</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <h4 data-i18n="install.step2.title">ডাউনলোড হওয়া ফাইলটি খুলুন</h4>
+            <p data-i18n="install.step2.desc">ফোনের Notification বা Downloads ফোল্ডার থেকে APK ফাইলে ট্যাপ করুন।</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <h4 data-i18n="install.step3.title">"Unknown apps" ইনস্টলের অনুমতি দিন</h4>
+            <p data-i18n="install.step3.desc">প্রথমবার একটা সতর্কবার্তা আসবে — Settings-এ গিয়ে আপনার ব্রাউজার বা ফাইল ম্যানেজারকে অনুমতি দিন, তারপর আবার ইনস্টলে চাপুন।</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <div>
+            <h4 data-i18n="install.step4.title">ইনস্টল শেষে অ্যাপ খুলে সাইন আপ করুন</h4>
+            <p data-i18n="install.step4.desc">ইনস্টল সম্পন্ন হলে অ্যাপ খুলুন, নিজের দোকানের তথ্য দিয়ে অ্যাকাউন্ট তৈরি করুন।</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="download-panel reveal">
+        <img class="dl-logo" src="assets/logo.png" alt="Baki Khata logo">
+        <h3 data-i18n="download.title">বাকি খাতা APK</h3>
+        <div class="ver" id="verLabel" data-i18n="download.verChecking">সর্বশেষ ভার্সন খোঁজা হচ্ছে…</div>
+        <a id="downloadBtn" href="#" class="btn btn-primary is-disabled">
+          <span>⬇</span>
+          <span data-i18n="download.btn">ডাউনলোড করুন</span>
+        </a>
+        <div class="note" data-i18n="download.note">Android 8.0 বা তার পরের ভার্সনের জন্য</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">
+          <img src="assets/logo.png" alt="Baki Khata logo">
+          <span class="font-display" data-i18n="brand.name">বাকি খাতা</span>
+        </div>
+        <p class="footer-tag" data-i18n="footer.tag">বাকির হিসাব এখন আরও সহজ। ছোট দোকান মালিকদের জন্য তৈরি।</p>
+      </div>
+
+      <a class="footer-support" href="https://wa.me/8801717836672" target="_blank" rel="noopener">
+        💬 <span data-i18n="footer.support">সাহায্য প্রয়োজন? হোয়াটসঅ্যাপে মেসেজ করুন — ০১৭১৭৮৩৬৬৭২</span>
+      </a>
+    </div>
+
+    <div class="footer-bottom">
+      <span data-i18n="footer.copyright">© ২০২৬ বাকি খাতা। সর্বস্বত্ব সংরক্ষিত।</span>
+      <span data-i18n="footer.credit">তৈরি করেছেন ইমামুল কাদির</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---------- translation dictionary ----------
+  var DICT = {
+    'brand.name': { bn:'বাকি খাতা', en:'Baki Khata' },
+
+    'nav.features': { bn:'ফিচার', en:'Features' },
+    'nav.screenshots': { bn:'স্ক্রিনশট', en:'Screenshots' },
+    'nav.pricing': { bn:'মূল্য', en:'Pricing' },
+    'nav.install': { bn:'ইনস্টল গাইড', en:'Install Guide' },
+    'nav.download': { bn:'ডাউনলোড', en:'Download' },
+
+    'hero.eyebrow': { bn:'ছোট দোকানের জন্য তৈরি', en:'Built for small shop owners' },
+    'hero.h1': { bn:'বাকির হিসাব এখন<br>আরও <span class="accent">সহজ</span>', en:'Due tracking,<br>made <span class="accent">simple</span>' },
+    'hero.lead': {
+      bn:'কাগজের খাতার ঝামেলা রাখুন একপাশে। গ্রাহকের ছবি তুলুন বা ভয়েসে নাম বলুন, বাকি-পরিশোধ রেকর্ড করুন এক ট্যাপে, আর প্রয়োজনে হোয়াটসঅ্যাপে রিমাইন্ডার পাঠান।',
+      en:'Leave the paper ledger behind. Add customers with a photo or your voice, record dues and payments in one tap, and send WhatsApp reminders when needed.'
+    },
+    'hero.ctaPrimary': { bn:'APK ডাউনলোড করুন', en:'Download APK' },
+    'hero.ctaSecondary': { bn:'ইনস্টল গাইড দেখুন', en:'See install guide' },
+    'hero.chip1': { bn:'ছবি দিয়ে গ্রাহক যোগ', en:'Add customer with photo' },
+    'hero.chip2': { bn:'ভয়েস ইনপুট', en:'Voice input' },
+    'hero.chip3': { bn:'হোয়াটসঅ্যাপ রিমাইন্ডার', en:'WhatsApp reminders' },
+    'hero.chip4': { bn:'বাংলা ও English', en:'Bangla &amp; English' },
+    'hero.badge1': { bn:'১ ট্যাপে রেকর্ড', en:'1-tap recording' },
+    'hero.badge2': { bn:'দৈনিক হিসাব', en:'Daily overview' },
+
+    'features.eyebrow': { bn:'ফিচার', en:'Features' },
+    'features.h2': { bn:'যা যা করতে পারবেন', en:'Everything you need' },
+    'features.p': { bn:'প্রতিদিনের বাকি-পরিশোধের হিসাব রাখতে যা দরকার, সবকিছু এক জায়গায়।', en:"Everything you need to track daily dues and payments, in one place." },
+
+    'feature1.title': { bn:'ছবি বা ভয়েসে গ্রাহক যোগ', en:'Add customers by photo or voice' },
+    'feature1.desc': { bn:'গ্রাহকের ছবি তুলুন অথবা ভয়েসে নাম বলুন — টাইপ করার দরকার নেই। ছবি বা নাম না দিলেও স্বয়ংক্রিয়ভাবে "গ্রাহক ১" নাম বসে যাবে।', en:'Snap a photo or just say the name out loud — no typing needed. If you skip both, the app auto-assigns a name like "Customer 1".' },
+
+    'feature2.title': { bn:'এক ট্যাপে বাকি-পরিশোধ', en:'Record dues in one tap' },
+    'feature2.desc': { bn:'"বাকি নিলো" বা "পরিশোধ করলো" বেছে নিন, নাম্বার প্যাডে টাকার অংক বসান — সাথে চাইলে ভয়েস নোটও যোগ করতে পারবেন।', en:'Choose "They owe me" or "They paid me", enter the amount on the number pad — and attach a voice note if you like.' },
+
+    'feature3.title': { bn:'গ্রাহকের সম্পূর্ণ খতিয়ান', en:'Full customer ledger' },
+    'feature3.desc': { bn:'প্রতিটি গ্রাহকের নামে আলাদা পাতা — কবে কত বাকি হলো, কবে কত পরিশোধ হলো, সব তারিখসহ জমা থাকবে।', en:"Every customer gets their own page — every due and every payment, saved with the date and time." },
+
+    'feature4.title': { bn:'হোয়াটসঅ্যাপে রিমাইন্ডার', en:'WhatsApp reminders' },
+    'feature4.desc': { bn:'এক ট্যাপে গ্রাহকের হোয়াটসঅ্যাপে বাকির পরিমাণসহ রেডি করা রিমাইন্ডার মেসেজ পাঠিয়ে দিন।', en:"Send a ready-made reminder with the due amount straight to your customer's WhatsApp, in one tap." },
+
+    'feature5.title': { bn:'দৈনিক ড্যাশবোর্ড', en:'Daily dashboard' },
+    'feature5.desc': { bn:'মোট গ্রাহক, আজকের মোট বাকি, আর কতজন গ্রাহকের কাছে বাকি আছে — সব একনজরে উপরে।', en:"Total customers, today's total due, and how many customers still owe you — all at a glance." },
+
+    'feature6.title': { bn:'বাংলা ও English দুই ভাষাতেই', en:'Works in Bangla and English' },
+    'feature6.desc': { bn:'পুরো অ্যাপ বাংলায় ব্যবহার করুন, চাইলে যেকোনো সময় এক ট্যাপে English-এ পাল্টে নিন।', en:'Use the whole app in Bangla, or switch to English any time with a single tap.' },
+
+    'screenshots.eyebrow': { bn:'স্ক্রিনশট', en:'Screenshots' },
+    'screenshots.h2': { bn:'অ্যাপের ভেতরটা দেখুন', en:'A look inside the app' },
+    'screenshots.p': { bn:'বাস্তব স্ক্রিনশট — এভাবেই দেখতে পাবেন প্রতিদিন।', en:"Real screenshots — this is exactly what you'll see day to day." },
+
+    'shot1.caption': { bn:'ড্যাশবোর্ড', en:'Dashboard' },
+    'shot1.sub': { bn:'সব গ্রাহক ও বাকির তালিকা', en:'All customers &amp; dues at a glance' },
+    'shot2.caption': { bn:'নতুন গ্রাহক যোগ', en:'Add new customer' },
+    'shot2.sub': { bn:'ছবি তুলুন বা নাম বলুন', en:'Photo or voice, your choice' },
+    'shot3.caption': { bn:'লেনদেন এন্ট্রি', en:'Transaction entry' },
+    'shot3.sub': { bn:'বাকি বা পরিশোধ, ভয়েস নোটসহ', en:'Due or paid, with a voice note' },
+    'shot4.caption': { bn:'গ্রাহকের খতিয়ান', en:"Customer's ledger" },
+    'shot4.sub': { bn:'লেনদেনের সম্পূর্ণ ইতিহাস', en:'Full transaction history' },
+    'shot5.caption': { bn:'অ্যাকাউন্ট', en:'Account' },
+    'shot5.sub': { bn:'দোকান তথ্য ও সাবস্ক্রিপশন', en:'Shop info &amp; subscription' },
+
+    'pricing.eyebrow': { bn:'মূল্য', en:'Pricing' },
+    'pricing.h2': { bn:'সহজ, একটাই দাম', en:'One simple price' },
+    'pricing.p': { bn:'কোনো জটিল প্ল্যান নেই — মাসে মাত্র একটা দাম, bKash-এ পেমেন্ট।', en:'No confusing plans — just one monthly price, paid via bKash.' },
+
+    'price.unit': { bn:'মাস', en:'mo' },
+    'price.period': { bn:'প্রতি দোকানের জন্য', en:'per shop' },
+    'price.step1': { bn:'bKash অ্যাপ খুলে "Send Money" বেছে নিন', en:'Open bKash app and select "Send Money"' },
+    'price.step2': { bn:'নির্দিষ্ট নাম্বারে ৳১০০ পাঠান', en:'Send ৳100 to the given number' },
+    'price.step3': { bn:'রেফারেন্সে নিজের নাম্বার লিখুন', en:'Enter your own number as the reference' },
+    'price.step4': { bn:'অ্যাপে "পাঠানো হয়েছে" বাটনে চাপুন', en:'Tap "Sent" inside the app' },
+    'price.step5': { bn:'যাচাই হলেই সাবস্ক্রিপশন চালু হয়ে যাবে', en:'Your subscription activates once verified' },
+    'price.note': { bn:'সম্পূর্ণ প্রক্রিয়াটি অ্যাপের ভেতরেই ধাপে ধাপে দেখানো হবে।', en:'The whole process is shown step-by-step inside the app.' },
+
+    'install.eyebrow': { bn:'ডাউনলোড ও ইনস্টল', en:'Download &amp; Install' },
+    'install.h2': { bn:'এখনই শুরু করুন', en:'Get started now' },
+    'install.p': {
+      bn:'অ্যাপটি এখনো Google Play-তে নেই, তাই সরাসরি APK ফাইল ডাউনলোড করে ইনস্টল করতে হবে। নিচের ধাপগুলো অনুসরণ করুন।',
+      en:"The app isn't on Google Play yet, so you'll install it directly from an APK file. Just follow the steps below."
+    },
+
+    'install.step1.title': { bn:'APK ফাইল ডাউনলোড করুন', en:'Download the APK file' },
+    'install.step1.desc': { bn:'ডানপাশের বাটনে চাপুন — সর্বশেষ ভার্সন ডাউনলোড শুরু হবে।', en:'Tap the button on the right to start downloading the latest version.' },
+    'install.step2.title': { bn:'ডাউনলোড হওয়া ফাইলটি খুলুন', en:'Open the downloaded file' },
+    'install.step2.desc': { bn:'ফোনের Notification বা Downloads ফোল্ডার থেকে APK ফাইলে ট্যাপ করুন।', en:'Tap the APK from your notification tray or Downloads folder.' },
+    'install.step3.title': { bn:'"Unknown apps" ইনস্টলের অনুমতি দিন', en:'Allow "install unknown apps"' },
+    'install.step3.desc': { bn:'প্রথমবার একটা সতর্কবার্তা আসবে — Settings-এ গিয়ে আপনার ব্রাউজার বা ফাইল ম্যানেজারকে অনুমতি দিন, তারপর আবার ইনস্টলে চাপুন।', en:'Android will warn you the first time — go to Settings, allow your browser or file manager, then tap install again.' },
+    'install.step4.title': { bn:'ইনস্টল শেষে অ্যাপ খুলে সাইন আপ করুন', en:'Open the app and sign up' },
+    'install.step4.desc': { bn:'ইনস্টল সম্পন্ন হলে অ্যাপ খুলুন, নিজের দোকানের তথ্য দিয়ে অ্যাকাউন্ট তৈরি করুন।', en:'Once installed, open the app and create your account with your shop details.' },
+
+    'download.title': { bn:'বাকি খাতা APK', en:'Baki Khata APK' },
+    'download.verChecking': { bn:'সর্বশেষ ভার্সন খোঁজা হচ্ছে…', en:'Checking latest version…' },
+    'download.btn': { bn:'ডাউনলোড করুন', en:'Download' },
+    'download.note': { bn:'Android 8.0 বা তার পরের ভার্সনের জন্য', en:'For Android 8.0 and above' },
+
+    'footer.tag': { bn:'বাকির হিসাব এখন আরও সহজ। ছোট দোকান মালিকদের জন্য তৈরি।', en:'Due tracking made simple. Built for small shop owners.' },
+    'footer.support': { bn:'সাহায্য প্রয়োজন? হোয়াটসঅ্যাপে মেসেজ করুন — ০১৭১৭৮৩৬৬৭২', en:'Need help? Message us on WhatsApp — 01717836672' },
+    'footer.copyright': { bn:'© ২০২৬ বাকি খাতা। সর্বস্বত্ব সংরক্ষিত।', en:'© 2026 Baki Khata. All rights reserved.' },
+    'footer.credit': { bn:'তৈরি করেছেন ইমামুল কাদির', en:'Made by Imamul Kadir' }
+  };
+
+  var currentLang = 'bn';
+
+  // Declared up front (before setLang/initLang run) so renderVersionLabel
+  // never reads properties off an undefined value during the first paint.
+  var GITHUB_OWNER = 'imamulkadir';
+  var GITHUB_REPO  = 'BakiKhata_release';
+  var FALLBACK_APK_URL = 'https://github.com/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/releases';
+  var releaseState = { status:'loading', url:null, version:null, sizeMB:null };
+
+  function applyTranslations(lang){
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key = el.getAttribute('data-i18n');
+      var entry = DICT[key];
+      if(entry && entry[lang] !== undefined){ el.innerHTML = entry[lang]; }
+    });
+  }
+
+  function setLang(lang){
+    currentLang = lang;
+    document.body.classList.toggle('lang-en', lang === 'en');
+    document.documentElement.lang = lang;
+    document.getElementById('btnBn').classList.toggle('active', lang === 'bn');
+    document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+    applyTranslations(lang);
+    renderVersionLabel();
+    try{ localStorage.setItem('bk_lang', lang); }catch(e){}
+  }
+
+  (function initLang(){
+    var saved = null;
+    try{ saved = localStorage.getItem('bk_lang'); }catch(e){}
+    setLang(saved === 'en' ? 'en' : 'bn');
+  })();
+
+  // close mobile nav when a link is tapped
+  document.querySelectorAll('.nav-links a').forEach(function(a){
+    a.addEventListener('click', function(){ document.getElementById('navLinks').classList.remove('open'); });
+  });
+
+  // ---------- scroll reveal ----------
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // ---------- dynamic GitHub release ----------
+  function renderVersionLabel(){
+    var btn = document.getElementById('downloadBtn');
+    var verLabel = document.getElementById('verLabel');
+
+    if(releaseState.status === 'loading'){
+      verLabel.textContent = DICT['download.verChecking'][currentLang];
+      return;
+    }
+    if(releaseState.status === 'found'){
+      btn.href = releaseState.url;
+      btn.classList.remove('is-disabled');
+      var sizeText = releaseState.sizeMB ? ' · ' + releaseState.sizeMB : '';
+      verLabel.textContent = (currentLang === 'bn' ? 'সর্বশেষ ভার্সন: ' : 'Latest version: ') + releaseState.version + sizeText;
+      return;
+    }
+    // not found / error
+    btn.href = FALLBACK_APK_URL;
+    btn.classList.remove('is-disabled');
+    verLabel.textContent = currentLang === 'bn'
+      ? 'শীঘ্রই আসছে — GitHub রিলিজ পেজ দেখুন'
+      : 'Coming soon — check the GitHub releases page';
+  }
+
+  fetch('https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/releases/latest')
+    .then(function(res){ if(!res.ok) throw new Error('no release'); return res.json(); })
+    .then(function(data){
+      var asset = (data.assets || []).find(function(a){ return a.name.toLowerCase().endsWith('.apk'); });
+      releaseState.status = 'found';
+      releaseState.url = asset ? asset.browser_download_url : data.html_url;
+      releaseState.version = data.tag_name || '';
+      releaseState.sizeMB = asset ? (asset.size / (1024*1024)).toFixed(1) + ' MB' : '';
+      renderVersionLabel();
+    })
+    .catch(function(){
+      releaseState.status = 'notfound';
+      renderVersionLabel();
+    });
+</script>
+
+</body>
+</html>
